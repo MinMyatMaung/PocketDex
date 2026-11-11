@@ -40,3 +40,29 @@ h2,
 p {
   margin: 0;
 }
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+#root {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Allow page scrolling on narrow or short windows. */
+@media (max-width: 800px), (max-height: 780px) {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+  }
+
+  #root {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}
