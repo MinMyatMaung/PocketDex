@@ -1,3 +1,4 @@
+/* Default font, text color, and rendering settings. */
 :root {
   font-family: Arial, Helvetica, sans-serif;
   color: #16324f;
@@ -8,10 +9,12 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Includes borders and padding in element sizes. */
 * {
   box-sizing: border-box;
 }
 
+/* Keeps the landscape behind the device and removes the browser margin. */
 body {
   margin: 0;
   min-width: 320px;
@@ -25,6 +28,7 @@ body {
   background-attachment: fixed;
 }
 
+/* Makes form controls use the same font as the rest of the app. */
 button,
 input,
 select {
@@ -35,25 +39,28 @@ button {
   cursor: pointer;
 }
 
+/* Removes default text margins so the layout controls spacing. */
 h1,
 h2,
 p {
   margin: 0;
 }
 
+/* Keeps the page fixed on larger windows; the media query below restores scrolling. */
 html,
 body {
   height: 100%;
   overflow: hidden;
 }
 
+/* The React container fills the visible browser height. */
 #root {
   height: 100dvh;
   overflow: hidden;
 }
 
-/* Allow page scrolling on narrow or short windows. */
-@media (max-width: 800px), (max-height: 780px) {
+/* Allows page scrolling on narrow or short windows. */
+@media (max-width: 800px), (max-height: 850px) {
   html,
   body {
     height: auto;

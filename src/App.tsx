@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import PokemonDetails from './components/PokemonDetails'
 
+// Navigation labels also define the allowed page names.
 const navigation = [
   'Pokédex',
   'Favorites',
-  'Compare',
   'Random Pokémon',
   'Recently Viewed',
 ] as const
 
 type Page = (typeof navigation)[number]
 
+// Keeps only the ID and name needed for each list card.
 type PokemonSummary = {
   id: number
   name: string
 }
 
+// Expected response structure from the species list API.
 type PokemonListResponse = {
   count: number
   results: {
@@ -25,19 +28,35 @@ type PokemonListResponse = {
 }
 
 function App() {
+  // Tracks the selected page, menu visibility, Pokémon list, search, and loading state.
   const [activePage, setActivePage] = useState<Page>('Pokédex')
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [pokemon, setPokemon] = useState<PokemonSummary[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
 
+  // Cleans up search input and accepts names or numbers like #0025.
+  const query = searchQuery.trim().toLowerCase()
+  const numberQuery = query.replace(/^#/, '')
+
+  // Filters the list already downloaded instead of calling the API again.
+  const filteredPokemon = pokemon.filter((item) => {
+    const matchesName = item.name.includes(query)
+    const matchesNumber =
+      /^\d+$/.test(numberQuery) && item.id === Number(numberQuery)
+
+    return matchesName || matchesNumber
+  })
+
+  // Loads the species list when this screen mounts.
   useEffect(() => {
     const controller = new AbortController()
 
     async function loadPokemon() {
       try {
-        // Find out how many species the API currently contains.
+        // Finds how many species the API currently contains.
         const countResponse = await fetch(
           'https://pokeapi.co/api/v2/pokemon-species?limit=1',
           { signal: controller.signal },
@@ -49,7 +68,7 @@ function App() {
 
         const countData: PokemonListResponse = await countResponse.json()
 
-        // Fetch the complete list of species names and numbers.
+        // Fetches the complete list of species names and numbers.
         const response = await fetch(
           `https://pokeapi.co/api/v2/pokemon-species?limit=${countData.count}&offset=0`,
           { signal: controller.signal },
@@ -61,6 +80,7 @@ function App() {
 
         const data: PokemonListResponse = await response.json()
 
+        // Extracts the numeric ID from each API URL for selection and sprites.
         const pokemonList = data.results.map((item) => ({
           id: Number(item.url.split('/').filter(Boolean).pop()),
           name: item.name,
@@ -69,6 +89,7 @@ function App() {
         if (!controller.signal.aborted) {
           setPokemon(pokemonList)
         }
+      // Displays request failures and ignores canceled requests.
       } catch {
         if (!controller.signal.aborted) {
           setError('Unable to load Pokémon. Please refresh to try again.')
@@ -82,11 +103,13 @@ function App() {
 
     void loadPokemon()
 
+    // Cancels an unfinished request if this component goes away.
     return () => controller.abort()
   }, [])
 
   return (
     <main className="pocketdex">
+      {/* Decorative lens and lights on the red device. */}
       <header className="device-header">
         <div className="sensor" aria-hidden="true" />
 
@@ -100,6 +123,7 @@ function App() {
 
       <div className="device-body">
         <aside className="sidebar">
+          {/* Opens or closes the navigation on small screens. */}
           <button
             type="button"
             className="menu-toggle"
@@ -111,6 +135,7 @@ function App() {
             <span>Menu</span>
           </button>
 
+          {/* Creates navigation buttons from the labels and highlights the selected page. */}
           <nav
             id="main-navigation"
             className={`navigation ${isMenuOpen ? 'is-open' : ''}`}
@@ -134,6 +159,7 @@ function App() {
             ))}
           </nav>
 
+          {/* These speaker slots and the Poké Ball are just decoration. */}
           <div className="speaker" aria-hidden="true">
             <span />
             <span />
@@ -147,12 +173,14 @@ function App() {
 
         <div className="display-frame">
           <section className="pokemon-browser" aria-label="Pokémon browser">
+            {/* Updates search results as text changes; filters are not connected yet. */}
             <div className="search-row">
               <input
                 type="search"
-                placeholder="Search Pokémon..."
-                aria-label="Search Pokémon"
-                disabled
+                placeholder="Search name or number..."
+                aria-label="Search Pokémon by name or number"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
               />
 
               <button type="button" className="filter-button" disabled>
@@ -160,10 +188,11 @@ function App() {
               </button>
             </div>
 
+            {/* Shows search results or an error inside the scrollable list. */}
             <div className="pokemon-list" aria-busy={isLoading}>
-              {isLoading && (
+              {!isLoading && !error && filteredPokemon.length === 0 && (
                 <p className="list-message" role="status">
-                  Loading Pokémon...
+                  No Pokémon found. Try another name or number.
                 </p>
               )}
 
@@ -173,7 +202,8 @@ function App() {
                 </p>
               )}
 
-              {pokemon.map((item) => (
+              {/* Clicking a card saves its ID; sprites load as they approach the visible area. */}
+              {filteredPokemon.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -203,26 +233,12 @@ function App() {
             </div>
           </section>
 
-          <section className="detail-screen" aria-label={activePage}>
-            <header className="screen-header">
-              <span>POCKETDEX</span>
-              <h1>{activePage}</h1>
-            </header>
-
-            <div className="screen-content">
-              <div className="scanner" aria-hidden="true">
-                <div className="scanner-center" />
-              </div>
-
-              <h2>Welcome, Trainer</h2>
-              <p>Select a Pokémon to explore its information.</p>
-            </div>
-
-            <footer className="screen-footer">
-              <span className="status-light" aria-hidden="true" />
-              System ready
-            </footer>
-          </section>
+          {/* Changing the selection or page resets the details component and stops speech. */}
+          <PokemonDetails
+            key={`${activePage}-${selectedId ?? 'empty'}`}
+            title={activePage}
+            selectedId={activePage === 'Pokédex' ? selectedId : null}
+          />
         </div>
       </div>
     </main>

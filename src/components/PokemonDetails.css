@@ -1,0 +1,131 @@
+/* Places loaded information at the top instead of centering the welcome view. */
+.screen-content.has-pokemon {
+  justify-content: flex-start;
+}
+
+/* Places artwork beside the facts when there is enough room. */
+.pokemon-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Keeps the artwork proportional and adds a soft shadow. */
+.pokemon-artwork {
+  display: block;
+  width: min(240px, 100%);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 12px #04315455);
+}
+
+/* Groups types and measurements inside a translucent blue box. */
+.pokemon-facts {
+  display: grid;
+  flex: 1;
+  gap: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  border: 2px solid #8adfff66;
+  border-radius: 18px;
+  background: #073d6b55;
+  text-align: left;
+}
+
+.pokemon-facts > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pokemon-facts dt {
+  font-weight: 700;
+}
+
+.pokemon-facts dd {
+  margin: 0;
+}
+
+/* Lets multiple type badges wrap instead of overflowing. */
+.type-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.type-badge {
+  padding: 6px 12px;
+  border: 1px solid #bceaff80;
+  border-radius: 20px;
+  background: #8adfff25;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* Gives the English description its own full-width panel. */
+.screen-content .pokemon-description {
+  width: 100%;
+  max-width: none;
+  padding: 18px;
+  border: 2px solid #8adfff66;
+  border-radius: 18px;
+  background: #073d6b55;
+  color: #effbff;
+  text-align: left;
+}
+
+/* Moves facts below the artwork when the details panel gets narrower. */
+@media (max-width: 1100px) {
+  .pokemon-facts {
+    flex-basis: 100%;
+  }
+}
+
+/* Keeps Speak and Stop together, wrapping if space runs out. */
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+/* Matches voice buttons to the light-blue controls on the device. */
+.voice-button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 2px solid #bceaff;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e5f5ff, #a9d9f5);
+  color: #16324f;
+  font-weight: 700;
+}
+
+.voice-button:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+/* Shows a clear outline when navigating buttons with the keyboard. */
+.voice-button:focus-visible {
+  outline: 3px solid #ffe239;
+  outline-offset: 3px;
+}
+
+/* Fades unavailable controls so playback state is easier to see. */
+.voice-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Shows speech errors below the buttons without narrowing the text. */
+.screen-content .voice-message {
+  max-width: none;
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
