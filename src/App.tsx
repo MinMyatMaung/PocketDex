@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 import PokemonDetails from './components/PokemonDetails'
+import { useFavorites } from './hooks/useFavorites'
 
 // Navigation labels also define the allowed page names.
 const navigation = [
@@ -27,6 +28,7 @@ type PokemonListResponse = {
   }[]
 }
 
+
 function App() {
   // Tracks the selected page, menu visibility, Pokémon list, search, and loading state.
   const [activePage, setActivePage] = useState<Page>('Pokédex')
@@ -36,18 +38,33 @@ function App() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+  const { favoriteIds, toggleFavorite, storageError } = useFavorites()
+
+  // Only displays a selection that belongs to the current page.
+  const detailsId =
+    activePage === 'Pokédex' ||
+    (
+      activePage === 'Favorites' &&
+      selectedId !== null &&
+      favoriteIds.includes(selectedId)
+    )
+      ? selectedId
+      : null
 
   // Cleans up search input and accepts names or numbers like #0025.
   const query = searchQuery.trim().toLowerCase()
   const numberQuery = query.replace(/^#/, '')
 
-  // Filters the list already downloaded instead of calling the API again.
+  // Applies search to either the full list or saved favorites.
   const filteredPokemon = pokemon.filter((item) => {
+    const matchesPage =
+      activePage !== 'Favorites' || favoriteIds.includes(item.id)
+
     const matchesName = item.name.includes(query)
     const matchesNumber =
       /^\d+$/.test(numberQuery) && item.id === Number(numberQuery)
 
-    return matchesName || matchesNumber
+    return matchesPage && (matchesName || matchesNumber)
   })
 
   // Loads the species list when this screen mounts.
@@ -152,6 +169,8 @@ function App() {
                 onClick={() => {
                   setActivePage(page)
                   setIsMenuOpen(false)
+                  setSelectedId(null)
+                  setSearchQuery('')
                 }}
               >
                 {page}
@@ -191,16 +210,18 @@ function App() {
             {/* Shows search results or an error inside the scrollable list. */}
             <div className="pokemon-list" aria-busy={isLoading}>
               {!isLoading && !error && filteredPokemon.length === 0 && (
-                <p className="list-message" role="status">
-                  No Pokémon found. Try another name or number.
-                </p>
-              )}
+              <p className="list-message" role="status">
+                {activePage === 'Favorites' && favoriteIds.length === 0
+                  ? 'No favorites yet. Open a Pokémon in the Pokédex and select its star.'
+                  : 'No Pokémon found. Try another name or number.'}
+              </p>
+            )}
 
-              {error && (
-                <p className="list-message" role="alert">
-                  {error}
-                </p>
-              )}
+            {storageError && (
+              <p className="list-message" role="status">
+                {storageError}
+              </p>
+            )}
 
               {/* Clicking a card saves its ID; sprites load as they approach the visible area. */}
               {filteredPokemon.map((item) => (
@@ -235,9 +256,11 @@ function App() {
 
           {/* Changing the selection or page resets the details component and stops speech. */}
           <PokemonDetails
-            key={`${activePage}-${selectedId ?? 'empty'}`}
+            key={`${activePage}-${detailsId ?? 'empty'}`}
             title={activePage}
-            selectedId={activePage === 'Pokédex' ? selectedId : null}
+            selectedId={detailsId}
+            isFavorite={detailsId !== null && favoriteIds.includes(detailsId)}
+            onToggleFavorite={toggleFavorite}
           />
         </div>
       </div>

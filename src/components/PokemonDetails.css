@@ -198,3 +198,46 @@
   border-top: 1px solid #8adfff66;
   font-weight: 700;
 }
+
+/* Places the favorite star beside the Pokémon name. */
+.pokemon-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pokemon-title-row h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.favorite-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 2px solid #bceaff;
+  border-radius: 12px;
+  background: #073d6b55;
+  color: #effbff;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.favorite-button:hover {
+  background: #8adfff25;
+}
+
+.favorite-button[aria-pressed='true'] {
+  border-color: #ffe239;
+  color: #ffe239;
+  background: #ffe23915;
+}
+
+.favorite-button:focus-visible {
+  outline: 3px solid #ffe239;
+  outline-offset: 3px;
+}

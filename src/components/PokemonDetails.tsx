@@ -2,10 +2,12 @@ import { usePokemonDetails } from '../hooks/usePokemonDetails'
 import './PokemonDetails.css'
 import { usePokemonVoice } from '../hooks/usePokemonVoice'
 
-// App sends the page title and selected species ID.
+// App supplies the selection and its favorite controls.
 type PokemonDetailsProps = {
   title: string
   selectedId: number | null
+  isFavorite: boolean
+  onToggleFavorite: (id: number) => void
 }
 
 // Readable labels for the API's stat names.
@@ -18,7 +20,12 @@ const statLabels: Record<string, string> = {
   speed: 'Speed',
 }
 
-function PokemonDetails({ title, selectedId }: PokemonDetailsProps) {
+function PokemonDetails({
+  title,
+  selectedId,
+  isFavorite,
+  onToggleFavorite,
+}: PokemonDetailsProps) {
   // Keeps fetching and speech behavior in their own hooks.
   const { pokemon, isLoading, error } = usePokemonDetails(selectedId)
   const { speak, stop, isSpeaking, isSupported, voiceError } =
@@ -59,7 +66,22 @@ function PokemonDetails({ title, selectedId }: PokemonDetailsProps) {
             : 'POCKETDEX'}
         </span>
 
-        <h1>{pokemon?.name ?? title}</h1>
+        <div className="pokemon-title-row">
+            <h1>{pokemon?.name ?? title}</h1>
+
+            {pokemon && (
+                <button
+                type="button"
+                className="favorite-button"
+                aria-label={`Favorite ${pokemon.name}`}
+                aria-pressed={isFavorite}
+                title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                onClick={() => onToggleFavorite(pokemon.id)}
+                >
+                <span aria-hidden="true">{isFavorite ? '★' : '☆'}</span>
+                </button>
+            )}
+        </div>
       </header>
 
       <div className={`screen-content ${pokemon ? 'has-pokemon' : ''}`}>
