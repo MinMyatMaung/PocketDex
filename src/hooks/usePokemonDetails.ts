@@ -22,6 +22,10 @@ type SpeciesResponse = {
 type PokemonResponse = {
   height: number
   weight: number
+  stats: {
+  base_stat: number
+  stat: { name: string }
+  }[]
   types: {
     type: { name: string }
   }[]
@@ -44,6 +48,10 @@ type PokemonDetailsData = {
   weight: number
   types: string[]
   image: string | null
+  stats: {
+    name: string
+    value: number
+  }[]
 }
 
 // Reuses previously fetched details while the app is open.
@@ -123,6 +131,10 @@ export function usePokemonDetails(id: number | null) {
           height: data.height / 10,
           weight: data.weight / 10,
           types: data.types.map((entry) => entry.type.name),
+          stats: data.stats.map((entry) => ({
+          name: entry.stat.name,
+          value: entry.base_stat,
+          })),
           image:
             data.sprites.other['official-artwork'].front_default ??
             data.sprites.front_default,

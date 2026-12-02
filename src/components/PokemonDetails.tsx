@@ -8,6 +8,16 @@ type PokemonDetailsProps = {
   selectedId: number | null
 }
 
+// Readable labels for the API's stat names.
+const statLabels: Record<string, string> = {
+  hp: 'HP',
+  attack: 'Attack',
+  defense: 'Defense',
+  'special-attack': 'Sp. Attack',
+  'special-defense': 'Sp. Defense',
+  speed: 'Speed',
+}
+
 function PokemonDetails({ title, selectedId }: PokemonDetailsProps) {
   // Keeps fetching and speech behavior in their own hooks.
   const { pokemon, isLoading, error } = usePokemonDetails(selectedId)
@@ -71,55 +81,53 @@ function PokemonDetails({ title, selectedId }: PokemonDetailsProps) {
         {error && <p role="alert">{error}</p>}
 
         {pokemon && (
-          <>
-            {/* Displays artwork and measurements once the data is ready. */}
+        <>
+            {/* Places the artwork beside measurements and voice controls. */}
             <div className="pokemon-summary">
-              {pokemon.image ? (
+            {pokemon.image ? (
                 <img
-                  className="pokemon-artwork"
-                  src={pokemon.image}
-                  alt={pokemon.name}
-                  width={240}
-                  height={240}
+                className="pokemon-artwork"
+                src={pokemon.image}
+                alt={pokemon.name}
+                width={240}
+                height={240}
                 />
-              ) : (
+            ) : (
                 <p>Artwork unavailable.</p>
-              )}
+            )}
 
-              <dl className="pokemon-facts">
+            <div className="pokemon-overview-controls">
+                <dl className="pokemon-facts">
                 <div>
-                  <dt>Type</dt>
-                  <dd className="type-list">
+                    <dt>Type</dt>
+                    <dd className="type-list">
                     {pokemon.types.map((type) => (
-                      <span className="type-badge" key={type}>
+                        <span className="type-badge" key={type}>
                         {type}
-                      </span>
+                        </span>
                     ))}
-                  </dd>
+                    </dd>
                 </div>
 
                 <div>
-                  <dt>Height</dt>
-                  <dd>{feet} ft {inches} in</dd>
+                    <dt>Height</dt>
+                    <dd>{feet} ft {inches} in</dd>
                 </div>
 
                 <div>
-                  <dt>Weight</dt>
-                  <dd>{pounds} lbs</dd>
+                    <dt>Weight</dt>
+                    <dd>{pounds} lbs</dd>
                 </div>
-              </dl>
-            </div>
+                </dl>
 
-            {/* Displays the single English description used in the narration. */}
-            <p className="pokemon-description">{pokemon.description}</p>
-            {/* Speak starts narration; Stop cancels playback. */}
-            <div className="voice-controls">
+                {/* Keeps narration controls directly below the measurements. */}
+                <div className="voice-controls">
                 <button
                     type="button"
                     className="voice-button"
                     disabled={!isSupported || isSpeaking}
                     onClick={() => speak(narration)}
-                    >
+                >
                     {isSpeaking ? 'Speaking…' : 'Speak'}
                 </button>
 
@@ -133,7 +141,6 @@ function PokemonDetails({ title, selectedId }: PokemonDetailsProps) {
                 </button>
                 </div>
 
-                {/* Explains browser support or voice problems below the controls. */}
                 {!isSupported && (
                 <p className="voice-message" role="status">
                     This browser does not support speech playback.
@@ -145,10 +152,43 @@ function PokemonDetails({ title, selectedId }: PokemonDetailsProps) {
                     {voiceError}
                 </p>
                 )}
-          </>
-        )}
-      </div>
+            </div>
+            </div>
 
+            {/* Displays the description before the base stats. */}
+            <p className="pokemon-description">{pokemon.description}</p>
+
+            <section className="pokemon-stats" aria-label="Base stats">
+            <h2>Base Stats</h2>
+
+            {pokemon.stats.map((stat) => (
+                <div className="stat-row" key={stat.name}>
+                <span>{statLabels[stat.name] ?? stat.name}</span>
+
+                <strong>{stat.value}</strong>
+
+                <meter
+                    min={0}
+                    max={255}
+                    value={stat.value}
+                    aria-label={statLabels[stat.name] ?? stat.name}
+                >
+                    {stat.value}
+                </meter>
+                </div>
+            ))}
+
+            <div className="stats-total">
+                <span>Total</span>
+                <strong>
+                {pokemon.stats.reduce((total, stat) => total + stat.value, 0)}
+                </strong>
+            </div>
+            </section>
+        </>
+        )}
+        </div>
+        
       {/* Displays request status at the bottom of the screen. */}
       <footer className="screen-footer">
         <span className="status-light" aria-hidden="true" />
@@ -161,5 +201,6 @@ function PokemonDetails({ title, selectedId }: PokemonDetailsProps) {
     </section>
   )
 }
+
 
 export default PokemonDetails

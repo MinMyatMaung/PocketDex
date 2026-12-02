@@ -588,3 +588,60 @@
     white-space: normal;
   }
 }
+
+/* Keeps desktop panels contained while their contents scroll. */
+.display-frame {
+  height: clamp(590px, calc(100dvh - 240px), 760px);
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.pokemon-browser {
+  min-height: 0;
+}
+
+.search-row {
+  flex-shrink: 0;
+}
+
+.pokemon-list {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.detail-screen {
+  min-height: 0;
+}
+
+.screen-header,
+.screen-footer {
+  flex-shrink: 0;
+}
+
+.screen-content {
+  min-height: 0;
+  overflow-y: auto;
+  justify-content: safe center;
+}
+
+/* Allows the full information section to use page scrolling on mobile. */
+@media (max-width: 800px) {
+  .display-frame {
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+
+  .pokemon-browser {
+    height: 420px;
+  }
+
+  .detail-screen {
+    min-height: 460px;
+  }
+
+  .screen-content {
+    overflow-y: visible;
+  }
+}

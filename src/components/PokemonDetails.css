@@ -3,14 +3,24 @@
   justify-content: flex-start;
 }
 
-/* Places artwork beside the facts when there is enough room. */
+/* Places artwork beside the measurements and voice controls. */
 .pokemon-summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
   gap: 20px;
   width: 100%;
+}
+
+.pokemon-overview-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pokemon-summary .pokemon-artwork {
+  justify-self: center;
 }
 
 /* Keeps the artwork proportional and adds a soft shadow. */
@@ -80,10 +90,10 @@
   text-align: left;
 }
 
-/* Moves facts below the artwork when the details panel gets narrower. */
+/* Stacks the artwork above the measurements on narrower screens. */
 @media (max-width: 1100px) {
-  .pokemon-facts {
-    flex-basis: 100%;
+  .pokemon-summary {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -128,4 +138,63 @@
   width: 100%;
   font-size: 14px;
   text-align: left;
+}
+
+/* Groups the six base stats and their total. */
+.pokemon-stats {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  padding: 18px;
+  border: 2px solid #8adfff66;
+  border-radius: 18px;
+  background: #073d6b55;
+  text-align: left;
+}
+
+.pokemon-stats h2 {
+  font-size: 20px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 90px) 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.stat-row strong {
+  text-align: right;
+}
+
+/* Keeps the stat meters within the available panel width. */
+.stat-row meter {
+  width: 100%;
+  min-width: 0;
+  height: 18px;
+}
+
+.stat-row meter::-webkit-meter-bar {
+  border: 1px solid #8adfff55;
+  border-radius: 10px;
+  background: #062f53;
+}
+
+.stat-row meter::-webkit-meter-optimum-value {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #38bdf8, #a5f3fc);
+}
+
+.stat-row meter::-moz-meter-bar {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #38bdf8, #a5f3fc);
+}
+
+.stats-total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid #8adfff66;
+  font-weight: 700;
 }
