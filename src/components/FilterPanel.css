@@ -1,0 +1,184 @@
+/* Anchors the overlay below search without moving the Pokémon list. */
+.search-row {
+  position: relative;
+}
+
+.filter-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: min(400px, 55dvh);
+  overflow-y: auto;
+  padding: 18px;
+  border: 3px solid #263745;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #526b80, #293e50);
+  color: #effbff;
+  box-shadow: 0 12px 24px #071b3380;
+}
+
+.filter-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filter-panel-header h2 {
+  font-size: 20px;
+}
+
+.filter-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid #bceaff80;
+  border-radius: 10px;
+  background: #073d6b55;
+  color: white;
+  font-size: 28px;
+}
+
+/* Keeps the label and dropdown together. */
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.filter-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 2px solid #b2cde0;
+  border-radius: 10px;
+  background: #e5f3ff;
+  color: #16324f;
+}
+
+.filter-reset {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 2px solid #b2cde0;
+  border-radius: 10px;
+  background: #e5f3ff;
+  color: #16324f;
+  font-weight: 700;
+}
+
+.filter-close:focus-visible,
+.filter-field select:focus-visible,
+.filter-reset:focus-visible {
+  outline: 3px solid #ffe239;
+  outline-offset: 3px;
+}
+
+/* Groups related controls without default fieldset spacing. */
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-shrink: 0;
+}
+
+.filter-group legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.filter-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.filter-type-option,
+.filter-match-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.filter-type-option {
+  padding: 8px;
+  border: 1px solid #bceaff55;
+  border-radius: 10px;
+  background: #073d6b35;
+  text-transform: capitalize;
+}
+
+.filter-type-option:has(input:checked) {
+  border-color: #a5edff;
+  background: #76d4ff30;
+}
+
+.filter-panel .filter-group input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: initial;
+  border-radius: initial;
+  background: initial;
+  flex-shrink: 0;
+  accent-color: #76d4ff;
+}
+
+.filter-group input:focus-visible {
+  outline: 3px solid #ffe239;
+  outline-offset: 3px;
+}
+
+.filter-note {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Keeps the result count visible when the overlay is closed. */
+.filter-result-count {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 4px;
+  color: #effbff;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.filter-panel > * {
+  flex-shrink: 0;
+}
+
+.filter-panel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #bceaff55;
+}
+
+.filter-panel-count {
+  margin: 0;
+  font-size: 13px;
+}
+
+.list-message .filter-reset,
+.filter-note .filter-reset {
+  margin-top: 10px;
+}

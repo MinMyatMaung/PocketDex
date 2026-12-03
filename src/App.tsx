@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import PokemonDetails from './components/PokemonDetails'
 import { useFavorites } from './hooks/useFavorites'
+import FilterPanel from './components/FilterPanel'
+import type { SortOrder, TypeMatch } from './components/FilterPanel'
+import { usePokemonTypeFilter } from './hooks/usePokemonTypeFilter'
+import { usePokemonGenerationFilter } from './hooks/usePokemonGenerationFilter'
 
 // Navigation labels also define the allowed page names.
 const navigation = [
   'Pokédex',
   'Favorites',
-  'Random Pokémon',
-  'Recently Viewed',
+  'Random Pokémon'
 ] as const
 
 type Page = (typeof navigation)[number]
@@ -39,6 +42,18 @@ function App() {
   const [error, setError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const { favoriteIds, toggleFavorite, storageError } = useFavorites()
+  const [sortOrder, setSortOrder] = useState<SortOrder>('number-asc')
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([])
+  const [typeMatch, setTypeMatch] = useState<TypeMatch>('any')
+  const [generation, setGeneration] = useState('')
+  const { allowedIds, isFiltering: isTypeFiltering, typeFilterError, retryTypes } =
+    usePokemonTypeFilter(selectedTypes, typeMatch)
+  const {
+    generations, generationsLoading, generationsError, generationIds,
+    isGenerationFiltering, generationFilterError, retryGenerations,
+  } = usePokemonGenerationFilter(generation)
+  const isFiltering = isTypeFiltering || isGenerationFiltering
+  const filterError = typeFilterError || generationFilterError
 
   // Only displays a selection that belongs to the current page.
   const detailsId =
@@ -55,7 +70,7 @@ function App() {
   const query = searchQuery.trim().toLowerCase()
   const numberQuery = query.replace(/^#/, '')
 
-  // Applies search to either the full list or saved favorites.
+  // Combines search, type matching, generation, and the Favorites page.
   const filteredPokemon = pokemon.filter((item) => {
     const matchesPage =
       activePage !== 'Favorites' || favoriteIds.includes(item.id)
@@ -64,8 +79,43 @@ function App() {
     const matchesNumber =
       /^\d+$/.test(numberQuery) && item.id === Number(numberQuery)
 
-    return matchesPage && (matchesName || matchesNumber)
+    const matchesTypes = allowedIds === null || allowedIds.has(item.id)
+    const matchesGeneration = generationIds === null || generationIds.has(item.id)
+
+    return matchesPage && matchesTypes && matchesGeneration && (matchesName || matchesNumber)
   })
+
+  // Sorts a copy so the original list stays unchanged.
+  const sortedPokemon = [...filteredPokemon].sort((a, b) => {
+    switch (sortOrder) {
+      case 'number-desc':
+        return b.id - a.id
+      case 'name-asc':
+        return a.name.localeCompare(b.name, 'en')
+      case 'name-desc':
+        return b.name.localeCompare(a.name, 'en')
+      default:
+        return a.id - b.id
+    }
+  })
+
+  // Reports only completed results instead of a temporary zero during loading.
+  const resultStatus = isLoading
+    ? 'Loading Pokémon…'
+    : error
+      ? 'Pokémon data unavailable'
+      : isFiltering
+        ? 'Updating results…'
+        : filterError
+          ? 'Filters unavailable'
+          : `${sortedPokemon.length} Pokémon found`
+
+  function resetFilters() {
+    setSelectedTypes([])
+    setTypeMatch('any')
+    setGeneration('')
+    setSortOrder('number-asc')
+  }
 
   // Loads the species list when this screen mounts.
   useEffect(() => {
@@ -124,6 +174,26 @@ function App() {
     return () => controller.abort()
   }, [])
 
+  // Selects a random species, excluding the current selection when possible.
+  function selectRandomPokemon() {
+    if (pokemon.length === 0) return
+
+    const otherPokemon = pokemon.filter(
+      (item) => item.id !== selectedId,
+    )
+
+    const choices = otherPokemon.length > 0 ? otherPokemon : pokemon
+    const randomIndex = Math.floor(Math.random() * choices.length)
+    const randomPokemon = choices[randomIndex]
+
+    setActivePage('Pokédex')
+    setSelectedId(randomPokemon.id)
+    setSearchQuery('')
+    setSelectedTypes([])
+    setGeneration('')
+    setIsMenuOpen(false)
+  }
+
   return (
     <main className="pocketdex">
       {/* Decorative lens and lights on the red device. */}
@@ -160,6 +230,10 @@ function App() {
           >
             {navigation.map((page) => (
               <button
+                disabled={
+                  page === 'Random Pokémon' &&
+                  (isLoading || pokemon.length === 0)
+                }
                 key={page}
                 type="button"
                 className={`nav-button ${
@@ -167,11 +241,16 @@ function App() {
                 }`}
                 aria-current={activePage === page ? 'page' : undefined}
                 onClick={() => {
-                  setActivePage(page)
-                  setIsMenuOpen(false)
-                  setSelectedId(null)
-                  setSearchQuery('')
-                }}
+                if (page === 'Random Pokémon') {
+                  selectRandomPokemon()
+                  return
+                }
+
+                setActivePage(page)
+                setIsMenuOpen(false)
+                setSelectedId(null)
+                setSearchQuery('')
+              }}
               >
                 {page}
               </button>
@@ -192,7 +271,7 @@ function App() {
 
         <div className="display-frame">
           <section className="pokemon-browser" aria-label="Pokémon browser">
-            {/* Updates search results as text changes; filters are not connected yet. */}
+            {/* Search and the overlay controls update the same result list. */}
             <div className="search-row">
               <input
                 type="search"
@@ -202,18 +281,55 @@ function App() {
                 onChange={(event) => setSearchQuery(event.target.value)}
               />
 
-              <button type="button" className="filter-button" disabled>
-                Filters
-              </button>
+              <FilterPanel
+                sortOrder={sortOrder}
+                onSortChange={setSortOrder}
+                selectedTypes={selectedTypes}
+                onTypesChange={setSelectedTypes}
+                typeMatch={typeMatch}
+                onTypeMatchChange={setTypeMatch}
+                generation={generation}
+                onGenerationChange={setGeneration}
+                generations={generations}
+                generationsLoading={generationsLoading}
+                generationsError={generationsError}
+                onRetryGenerations={retryGenerations}
+                resultStatus={resultStatus}
+                onReset={resetFilters}
+              />
             </div>
 
+            <p className="filter-result-count" role="status" aria-live="polite">
+              {resultStatus}
+            </p>
+
             {/* Shows search results or an error inside the scrollable list. */}
-            <div className="pokemon-list" aria-busy={isLoading}>
-              {!isLoading && !error && filteredPokemon.length === 0 && (
+            <div className="pokemon-list" aria-busy={isLoading || isFiltering}>
+              {filterError && (
+                <div className="list-message" role="alert">
+                  <p>{filterError}</p>
+                  <button
+                    type="button"
+                    className="filter-reset"
+                    onClick={() => {
+                      if (typeFilterError) retryTypes()
+                      if (generationFilterError) retryGenerations()
+                    }}
+                  >
+                    Retry filters
+                  </button>
+                </div>
+              )}
+              {error && (
+                <p className="list-message" role="alert">
+                  {error}
+                </p>
+              )}
+              {!isLoading && !isFiltering && !error && !filterError && filteredPokemon.length === 0 && (
               <p className="list-message" role="status">
                 {activePage === 'Favorites' && favoriteIds.length === 0
                   ? 'No favorites yet. Open a Pokémon in the Pokédex and select its star.'
-                  : 'No Pokémon found. Try another name or number.'}
+                  : 'No Pokémon found. Try changing the search or filters.'}
               </p>
             )}
 
@@ -224,7 +340,7 @@ function App() {
             )}
 
               {/* Clicking a card saves its ID; sprites load as they approach the visible area. */}
-              {filteredPokemon.map((item) => (
+              {sortedPokemon.map((item) => (
                 <button
                   key={item.id}
                   type="button"
